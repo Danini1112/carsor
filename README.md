@@ -1,6 +1,6 @@
 # Carsor
 
-Live: https://carsor-vert.vercel.app
+Live: https://carsor.dadamlab.studio
 
 Your cursor is now a toy car. A static site: plain ES modules, no build step.
 
