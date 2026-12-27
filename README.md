@@ -31,7 +31,7 @@ Then open http://localhost:8000.
 ## Files
 
 - `cars.js`: the ten car models
-- `engine.js`, `stage.js`, `mat.js`: motion, camera and rendering
+- `engine.js`, `stage.js`: motion, camera and rendering
 - `clips.js`, `sheet.js`: the animations and their frame-by-frame view
 - `sound.js`: synthesised sounds, no audio files
 - `site.js`: your links and the analytics switch. If you host your own copy, change the Ko-fi link here
