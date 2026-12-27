@@ -1,14 +1,47 @@
 # Carsor
 
-Live: https://carsor.dadamlab.studio
+Your cursor is now a toy car. It drives, drifts and spins donuts.
 
-Your cursor is now a toy car. A static site: plain ES modules, no build step.
+**Live: https://carsor.dadamlab.studio**
 
-- `site.js`: links (Ko-fi, desktop page) and analytics switch
+![Carsor](share.png)
+
+## Gestures
+
+| Do this | Get this |
+| --- | --- |
+| Click | Headlights |
+| Hold | Donuts |
+| Right-click | Doors |
+| Double-click | Horn |
+| Scroll | Burnout |
+| Shake | Barrel roll |
+| Wait | Display case |
+
+## Run it
+
+A static site: plain ES modules, no build step.
+
+```
+python3 -m http.server
+```
+
+Then open http://localhost:8000.
+
+## Files
+
 - `cars.js`: the ten car models
-- `engine.js`, `stage.js`: motion, camera and rendering
-- `desktop.html`: interest page for the desktop app
+- `engine.js`, `stage.js`, `mat.js`: motion, camera and rendering
+- `clips.js`, `sheet.js`: the animations and their frame-by-frame view
+- `sound.js`: synthesised sounds, no audio files
+- `site.js`: your links and the analytics switch. If you host your own copy, change the Ko-fi link here
+- `desktop.html`: the page about a future desktop app
 
-Run locally: `python3 -m http.server`, then open http://localhost:8000.
+## Support
 
-Three.js 0.180 is vendored (MIT licence).
+Carsor is free. If you like it, you can [buy me a coffee on Ko-fi](https://ko-fi.com/oudamuy).
+
+## License
+
+[MIT](LICENSE). Three.js 0.180 is included under its own [MIT license](LICENSE-three.txt).
+The cars are original stylised models, not affiliated with or endorsed by any car maker.
