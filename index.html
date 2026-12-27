@@ -26,13 +26,14 @@ h1{margin:0;font-size:19px;font-weight:600;letter-spacing:-.02em}
 .seg{display:flex;padding:3px;border-radius:22px;background:#e8e8ed}.seg button{min-height:38px;padding:0 18px;border-radius:19px;font-size:15px;font-weight:500}.seg [aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #0002}
 #tools{display:flex;justify-content:flex-end;gap:2px;margin-right:-10px}.ic{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;font-size:15px;font-weight:500}.lk{height:44px;padding:0 14px;border-radius:22px;display:flex;align-items:center;font-size:15px;font-weight:500;color:inherit;text-decoration:none;white-space:nowrap}a.ic{color:inherit}.lk:hover,.ic:hover{background:#e8e8ed}
 .ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}[aria-pressed=false] .on,[aria-pressed=true] .off{display:none}
-#play{position:fixed;inset:60px 0 0;z-index:2;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;text-align:center}
+#play{position:fixed;inset:60px 0 0;z-index:2;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;justify-items:center;text-align:center}
 #hero{align-self:center}
 #name{margin:0;font-size:clamp(76px,19vw,264px);font-weight:600;line-height:.95;letter-spacing:-.05em}
 #type{margin:10px 0 14px;font-size:clamp(19px,2.1vw,27px);color:var(--soft);letter-spacing:-.018em}
 .paints{display:flex;justify-content:center}.paints button{width:44px;height:44px;display:grid;place-items:center}.paints i{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--c) 62%,var(--d,var(--c)) 62%);box-shadow:inset 0 2px 3px #0002}.paints [aria-pressed=true] i{outline:2px solid var(--ink);outline-offset:3px}
 .cars{display:flex;justify-content:center;gap:4px}.cars button{width:124px;border-radius:20px;padding-bottom:10px;font-size:14px;color:var(--soft)}.cars canvas{display:block;width:100%;aspect-ratio:3/2}.cars button:hover{color:var(--ink)}.cars [aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:500}
-#moves{display:flex;justify-content:center;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:14px 16px 18px}
+#moves{display:flex;justify-content:center;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:14px 16px 2px}
+.by{margin:0;padding:4px 16px 12px;font-size:13px;color:var(--soft);text-align:center}.by a{display:inline-block;padding:4px 0;color:inherit;text-underline-offset:3px;text-decoration-color:#c7c7cc}.by a:hover{color:var(--ink)}
 #moves button{flex:none;min-height:44px;padding:0 13px;border-radius:22px;font-size:14px;color:var(--soft)}#moves b{font-weight:500;color:var(--ink)}#moves button:hover{background:#e8e8ed}#moves .on{background:var(--ink);color:#c9c9ce}#moves .on b{color:#fff}
 #sheet{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:20px 24px 80px}
 #sheet h2{margin:0 0 22px;font-size:clamp(38px,5.4vw,68px);font-weight:600;letter-spacing:-.045em;line-height:1.02}
@@ -69,6 +70,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
 <div id="hero"><h2 id="name"></h2><p id="type"></p><div class="paints" role="group" aria-label="Colour"></div></div>
 <div class="cars" role="group" aria-label="Choose a car"></div>
 <div id="moves" role="group" aria-label="Gestures"></div>
+<p class="by">Inspired by <a href="https://cat-cursor-xi.vercel.app/" target="_blank" rel="noopener">Cat Cursor</a> by <a href="https://x.com/bitan_builds" target="_blank" rel="noopener">Bitan</a></p>
 </main>
 <main id="sheet" hidden>
 <h2>Frame by frame.</h2>
@@ -82,6 +84,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
 </div></div>
 <div id="pick"><div class="cars" role="group" aria-label="Choose a car"></div><div class="paints" role="group" aria-label="Colour"></div></div>
 <div id="rows"></div>
+<p class="by">Inspired by <a href="https://cat-cursor-xi.vercel.app/" target="_blank" rel="noopener">Cat Cursor</a> by <a href="https://x.com/bitan_builds" target="_blank" rel="noopener">Bitan</a></p>
 </main>
 <canvas id="car" aria-hidden="true"></canvas><div id="dot"></div>
 <p id="fail" hidden>3D could not start in this browser. Turn on hardware acceleration (WebGL 2), then reload the page.</p>

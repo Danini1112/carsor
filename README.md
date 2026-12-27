@@ -37,6 +37,12 @@ Then open http://localhost:8000.
 - `site.js`: your links and the analytics switch. If you host your own copy, change the Ko-fi link here
 - `desktop.html`: the page about a future desktop app
 
+## Inspiration
+
+Carsor is inspired by [Cat Cursor](https://cat-cursor-xi.vercel.app/) by Bitan ([@bitan_builds](https://x.com/bitan_builds)), a cat that lives on your cursor. Go play with it, and see the desktop app at [catcursor.space](https://www.catcursor.space/).
+
+Carsor is an independent project: its code, cars and sounds are its own.
+
 ## Support
 
 Carsor is free. If you like it, you can [buy me a coffee on Ko-fi](https://ko-fi.com/oudamuy).
