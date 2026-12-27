@@ -30,7 +30,7 @@ Then open http://localhost:8000.
 
 ## Files
 
-- `cars.js`: the ten car models
+- `cars.js`: the eleven car models
 - `engine.js`, `stage.js`: motion, camera and rendering
 - `clips.js`, `sheet.js`: the animations and their frame-by-frame view
 - `sound.js`: synthesised sounds, no audio files
