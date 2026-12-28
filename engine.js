@@ -104,9 +104,9 @@ export class Engine {
 
     const yaw = this.yaw = this.th + this.slip; this.R = { x: this.N.x - cos(yaw) * wb, z: this.N.z - sin(yaw) * wb };
     this.drifting = !this.reduced && (donut && this.mt > .12 || this.mode === 'drive' && this.rev > .35); // smoke and skid marks: only during a donut or a burnout
-    if (donut && car.spec.formula && abs(om) > TUNE.kerbFrom && !this.kerb && this.kerbWait <= 0) { // a piece of kerb, from a quarter of the ring to all of it, laid by the tail
-      const { n, da } = this.kerbs.userData, count = Math.round(n * mix(.25, 1, random())), sweep = count * da / abs(om);
-      this.kerb = { t: 0, count, sweep, stay: mix(...TUNE.kerbStay, random()), a: yaw + PI, d: this.turn, x: this.N.x, z: this.N.z }; this.on('kerb', sweep + this.kerb.stay);
+    if (donut && car.spec.formula && abs(om) > TUNE.kerbFrom && !this.kerb && this.kerbWait <= 0) { // a full ring of kerbs, laid by the tail in one turn
+      const sweep = PI * 2 / abs(om);
+      this.kerb = { t: 0, sweep, stay: mix(...TUNE.kerbStay, random()), a: yaw + PI, d: this.turn, x: this.N.x, z: this.N.z }; this.on('kerb', sweep + this.kerb.stay);
     }
     if (this.drifting) { if ((this.sm = (this.sm || 0) + dt) > .034) { this.sm = 0; this.smoke(); } this.skid(); } else this.last = {};
     if (!this.auto && this.pointer) this.idle += dt; if (this.mode === 'drive' && this.idle > TUNE.boxAfter && this.speed < 8 && this.rev < .05 && this.pressT == null) this.enterCase();
@@ -127,10 +127,10 @@ export class Engine {
     this.r.render(this.stage.scene, this.cam);
   }
   drawKerbs(u) {
-    const K = this.kerbs, { da, rm } = K.userData, C = this.kerb; if (!(K.visible = !!C)) return; K.count = C.count;
+    const K = this.kerbs, { n, da, rm } = K.userData, C = this.kerb; if (!(K.visible = !!C)) return;
     const M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
-    for (let i = 0; i < C.count; i++) { // i counts from the tail, in the direction of the spin
-      const a = C.a + C.d * i * da, k = max(.0001, kerbAt(C.t - i / C.count * C.sweep, C.stay)); q.setFromAxisAngle(Y, -a); K.setMatrixAt(i, M.compose(p.set(C.x + cos(a) * rm * u, 0, C.z + sin(a) * rm * u), q, s.setScalar(u * k)));
+    for (let i = 0; i < n; i++) { // i counts from the tail, in the direction of the spin
+      const a = C.a + C.d * i * da, k = max(.0001, kerbAt(C.t - i / n * C.sweep, C.stay)); q.setFromAxisAngle(Y, -a); K.setMatrixAt(i, M.compose(p.set(C.x + cos(a) * rm * u, 0, C.z + sin(a) * rm * u), q, s.setScalar(u * k)));
     } K.instanceMatrix.needsUpdate = true;
   }
   drawSkids(g) {
