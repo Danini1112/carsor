@@ -49,6 +49,8 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
 #pick{margin:14px 0 40px}
 .strip{display:block;width:100%;text-align:left;padding:18px 0 8px;border-top:1px solid var(--line)}.strip b{font-weight:600;font-size:19px;letter-spacing:-.02em}.strip span{color:var(--soft);font-size:15px;margin-left:10px}.strip canvas{display:block;width:100%;margin-top:4px}
 #dot{position:fixed;left:0;top:0;z-index:9;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px #fff;pointer-events:none;opacity:0}
+#menu{position:fixed;z-index:8;min-width:188px;padding:6px;border-radius:16px;background:var(--card);box-shadow:0 0 0 .5px #0000001f,0 12px 36px #00000029;user-select:none;-webkit-user-select:none;animation:menu .13s cubic-bezier(.2,.8,.3,1)}#menu:focus{outline:none}
+#menu button{display:block;width:100%;height:38px;padding:0 22px 0 44px;border-radius:10px;font-size:15px;text-align:left;white-space:nowrap}#menu button:focus{outline:none;background:var(--ink);color:#fff}@keyframes menu{from{opacity:0;transform:scale(.96)}}@media(prefers-reduced-motion:reduce){#menu{animation:none}}
 #fail{position:fixed;inset:auto 20px 40px;z-index:20;margin:0;padding:18px;background:var(--card);border-radius:18px}
 @media(max-width:1000px){#moves{justify-content:flex-start}}
 @media(max-width:1090px){.lk[data-link=github]{display:none}}@media(max-width:1010px){.lk[data-link=desktop]{display:none}}

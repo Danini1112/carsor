@@ -5,6 +5,7 @@ import { Sheet } from './sheet.js';
 import { CLIPS } from './clips.js';
 import { SE } from './stage.js';
 import { Sound } from './sound.js';
+import { Menu, linkItems, textItems } from './menu.js';
 
 const $ = id => document.getElementById(id), $$ = q => [...document.querySelectorAll(q)], root = document.documentElement, KEY = 'carsor-2', PI = Math.PI;
 let save = {}; try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -76,7 +77,7 @@ function sheetFrame(dt) {
 }
 
 /* ---------- pointer ---------- */
-const onUI = e => view !== 'play' || e.target.closest?.('button, a, input'); let held = null, lastTap = 0, tip = null, touch = false;
+const onUI = e => view !== 'play' || e.target.closest?.('button, a, input, #menu'); let held = null, lastTap = 0, tip = null, touch = false;
 const aim = e => { const o = e.pointerType === 'mouse' ? 0 : 46; tip = [e.clientX, e.clientY - o]; for (const c of e.getCoalescedEvents?.() || []) E.move(c.clientX, c.clientY - o, c.timeStamp || performance.now()); E.move(e.clientX, e.clientY - o, e.timeStamp || performance.now()); };
 addEventListener('pointermove', e => { if (!E.pointer && !e.clientX && !e.clientY) return; touch = e.pointerType !== 'mouse'; root.classList.toggle('live', !touch); if (touch && (view !== 'play' || onUI(e) && !held)) return; aim(e); }, { passive: true });
 addEventListener('pointerdown', e => { snd.start(); touch = e.pointerType !== 'mouse'; if (onUI(e)) return; aim(e); if (e.button !== 0) return; held = [e.clientX, e.clientY]; E.press(); });
@@ -85,7 +86,14 @@ addEventListener('pointerup', e => {
   if (d < 12) { const n = performance.now(); if (n - lastTap < 330) { E.honk(); lastTap = 0; } else { E.tap(); lastTap = n; } }
 });
 const drop = () => { held = null; E.release(); }; addEventListener('pointercancel', drop); addEventListener('blur', drop);
-addEventListener('contextmenu', e => { if (!onUI(e)) { e.preventDefault(); if (!touch) E.openDoors(); } });
+// Right-click opens the doors everywhere. On a link or on selected text, it also opens our own menu. Shift + right-click still gives the browser's menu.
+const menu = new Menu({ onPick: () => E.tap() }); let keyed = -1e4; addEventListener('keydown', e => { if (e.key === 'ContextMenu' || e.key === 'F10' && e.shiftKey) keyed = performance.now(); }, true);
+addEventListener('contextmenu', e => {
+  const keyboard = performance.now() - keyed < 600; keyed = -1e4; if (touch && !keyboard) { if (!onUI(e)) e.preventDefault(); return; } if (e.shiftKey && !keyboard) return;
+  e.preventDefault(); if (e.target.closest?.('#menu')) return; E.openDoors();
+  const a = e.target.closest?.('a[href]'), text = a ? '' : String(getSelection()).trim(); if (!a && !text) return;
+  const r = a?.getBoundingClientRect(), [x, y] = keyboard && r ? [r.left, r.bottom + 4] : [e.clientX, e.clientY]; menu.open(a ? linkItems(a) : textItems(text), x, y, { label: a ? a.getAttribute('aria-label') || a.textContent : 'Selected text', keyboard });
+});
 addEventListener('wheel', e => { if (view === 'play' && !e.target.closest?.('#moves')) E.burn(Math.min(.35, Math.abs(e.deltaY) / 500)); }, { passive: true });
 document.addEventListener('pointerleave', () => { tip = null; });
 

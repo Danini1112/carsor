@@ -52,6 +52,7 @@ Then open http://localhost:8000.
 - `cars.js`: the twelve car models
 - `engine.js`, `stage.js`: motion, camera and rendering
 - `clips.js`, `sheet.js`: the animations and their frame-by-frame view
+- `menu.js`: the right-click menu of the demo page (on links and selected text), so the car is never stuck behind the browser's. Shift + right-click still opens the browser's
 - `sound.js`: synthesised sounds, no audio files
 - `carsor.js`, `embed.js`: the version for other sites. **When you change `embed.js` or a file it imports (`cars.js`, `engine.js`, `stage.js`, `clips.js`, `sound.js`, Three.js), raise `VERSION` in `carsor.js`**, or sites that already use Carsor keep the old one
 - `add.html`, `add.js`: the "Add it to your site" page
