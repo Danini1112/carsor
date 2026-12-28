@@ -2,7 +2,6 @@
 // Rule: the site always comes first. Clicks, text selection, menus and shortcuts are never intercepted.
 import { CARS, buildCar } from './cars.js';
 import { Engine, TUNE } from './engine.js';
-import { KERB } from './clips.js';
 import { SE } from './stage.js';
 import { Sound } from './sound.js';
 
@@ -34,7 +33,7 @@ export class Embed {
     this.skids = add('canvas', 'skids'); this.canvas = add('canvas', 'car'); this.dot = add('i', 'dot'); this.pen = this.skids.getContext('2d');
     TUNE.hold = .28; // a little longer than on carsor.dadamlab.studio, so that selecting text never starts a donut
     this.sound = new Sound(); this.sound.enabled = false;
-    this.E = new Engine(this.canvas, { onEvent: e => this.sound.play(e) }); this.built = new Map();
+    this.E = new Engine(this.canvas, { onEvent: (e, k) => this.sound.play(e, k) }); this.built = new Map();
     this.canvas.addEventListener('webglcontextlost', () => this.stop());
     this.set({ car: CARS[0].id, size: 'small', ...options }); this.start();
   }
@@ -105,7 +104,7 @@ export class Embed {
     this.sound.drive(this.away || E.mode === 'flip' ? 0 : E.speed + E.rev * 900, !this.away && E.drifting);
   }
   moving() { // a parked car costs nothing
-    const E = this.E, busy = E.speed > 1 || E.hop < 1 || E.rev > 0 || E.flashT < .8 || E.doorT < 1.8 || E.kerbT < KERB.end + .1 || !(E.mode === 'drive' || E.mode === 'case' && E.mt > 1.6) || E.puffs.some(p => p.visible)
+    const E = this.E, busy = E.speed > 1 || E.hop < 1 || E.rev > 0 || E.flashT < .8 || E.doorT < 1.8 || E.kerbs.visible || !(E.mode === 'drive' || E.mode === 'case' && E.mt > 1.6) || E.puffs.some(p => p.visible)
       || abs(E.slip) + abs(E.slipV) + abs(E.roll) + abs(E.pitch) + abs(E.bounce) + abs(E.bounceV) + abs(E.steer) > .004;
     this.rest = busy ? 0 : (this.rest || 0) + 1; return this.rest < 3;
   }
