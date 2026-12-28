@@ -7,7 +7,7 @@ const wrap = a => atan2(sin(a), cos(a)), mix = (a, b, t) => a + (b - a) * t;
 
 export const TUNE = {
   follow: .05, maxTurn: 15, slipK: 95, slipC: 8.5, slipMax: .62,
-  kerbBoost: .6, // the open-wheeler spins up during a donut
+  spinUp: 3, spinUpTime: 3.6, // the longer the hold, the faster the open-wheeler spins: up to 3 times donutSpin, reached after 3.6 s
   hold: .17, donutSpin: 8.6, shakeStrokes: 5, shakeLen: 55, shakeWithin: 950, boxAfter: 9,
 };
 
@@ -79,7 +79,7 @@ export class Engine {
       om = vs / wb; if (vl < -160) om += (vs < 0 ? -1 : 1) * min(9, -vl / 70); // handbrake turn
       om = TUNE.maxTurn * tanh(om / TUNE.maxTurn); if (abs(om) > .8) this.turn = sign(om);
     } else if (this.mode === 'donut') { // the nose stays on the pointer, the rear swings around it
-      follow(.09); om = this.turn * TUNE.donutSpin * (this.reduced ? .35 : 1) * ease(this.mt / .35) * (car.spec.formula ? 1 + TUNE.kerbBoost * ease((this.mt - .3) / .9) : 1);
+      follow(.09); om = this.turn * TUNE.donutSpin * (this.reduced ? .35 : 1) * ease(this.mt / .35) * (this.wind = car.spec.formula && !this.reduced ? 1 + (TUNE.spinUp - 1) * Math.pow(clamp((this.mt - .4) / TUNE.spinUpTime), 1.2) : 1);
       if (this.donutFor && this.mt > this.donutFor) this.endDonut();
     } else if (this.mode === 'flip') { if (this.mt > 2.6) { this.set('drive'); this.lag = .8; } }
     else if (this.mode === 'case') { if (!this.shut && this.mt > .8) { this.shut = true; this.on('shut'); } if (this.auto && this.mt > 4) this.wake(); }
@@ -87,7 +87,7 @@ export class Engine {
 
     this.kerbT += dt; if (this.mode === 'donut') { this.kerbC = { ...this.N }; if (this.kerbT < KERB.stay) this.bounceV += sin(this.time * 90) * .5; } // the ring follows the donut, then stays where it ended
     const donut = this.mode === 'donut'; this.om = om; this.th = wrap(this.th + om * dt);
-    const vl = vx * cos(this.th) + vz * sin(this.th), sp = hypot(vx, vz); this.speed = mix(this.speed, donut ? 750 : sp, 1 - exp(-dt / .05));
+    const vl = vx * cos(this.th) + vz * sin(this.th), sp = hypot(vx, vz); this.speed = mix(this.speed, donut ? 750 * this.wind : sp, 1 - exp(-dt / .05));
     // drift: the rear steps out, then comes back like a spring
     const goal = this.reduced || donut ? 0 : clamp(om * min(sp, 1500) / 13500, -TUNE.slipMax, TUNE.slipMax) + (this.rev > .15 ? sin(this.time * 9) * .13 * min(1, this.rev) : 0);
     this.slipV += ((goal - this.slip) * TUNE.slipK - this.slipV * TUNE.slipC) * dt; this.slip += this.slipV * dt;
