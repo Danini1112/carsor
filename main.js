@@ -12,13 +12,13 @@ const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } ca
 save.paints ??= {}; const SIZES = [['S', 24], ['M', 33], ['L', 52]]; if (!(save.size in SIZES)) save.size = 1;
 const snd = new Sound(); snd.enabled = save.sound !== false;
 const DPR = Math.min(devicePixelRatio || 1, 2);
-let E, sheet; try { E = new Engine($('car'), { reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, onEvent: e => snd.play(e) }); sheet = new Sheet(); } catch (err) { $('fail').hidden = false; throw err; }
+let E, sheet; try { E = new Engine($('car'), { reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, onEvent: (e, k) => snd.play(e, k) }); sheet = new Sheet(); } catch (err) { $('fail').hidden = false; throw err; }
 const cars = CARS.map(s => buildCar(s, s.paints[save.paints[s.id]] ? save.paints[s.id] : 0));
 let cur = Math.max(0, CARS.findIndex(s => s.id === save.car)), view = 'play';
 window.carsor = E;
 
 /* ---------- choices ---------- */
-const MOVES = [['flash', () => E.tap()], ['donut', () => E.donut(CARS[cur].formula ? 2.3 : 1.7)], ['doors', () => E.openDoors()], ['horn', () => E.honk()], ['burn', () => E.burn(1.3)], ['flip', () => E.flip()], ['box', () => E.enterCase()]];
+const MOVES = [['flash', () => E.tap()], ['donut', () => E.donut(CARS[cur].formula ? 5 : 1.7)], ['doors', () => E.openDoors()], ['horn', () => E.honk()], ['burn', () => E.burn(1.3)], ['flip', () => E.flip()], ['box', () => E.enterCase()]];
 $('moves').innerHTML = MOVES.map(([k]) => `<button data-m="${k}"><b>${CLIPS[k].label}</b> <span>${CLIPS[k].hint}</span></button>`).join('');
 $('moves').onclick = e => { const b = e.target.closest('button'); if (b) { if (b.dataset.m !== 'box') E.wake(); MOVES.find(m => m[0] === b.dataset.m)[1](); } };
 for (const c of $$('.cars')) { c.innerHTML = CARS.map((s, i) => `<button data-i="${i}"><canvas width="${132 * 2}" height="${88 * 2}"></canvas>${s.name}</button>`).join(''); c.onclick = e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.i); }; }
