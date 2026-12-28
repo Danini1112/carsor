@@ -12,7 +12,7 @@ const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } ca
 save.paints ??= {}; const SIZES = [['S', 24], ['M', 33], ['L', 52]]; if (!(save.size in SIZES)) save.size = 1;
 const snd = new Sound(); snd.enabled = save.sound !== false;
 const DPR = Math.min(devicePixelRatio || 1, 2);
-let E, sheet; try { E = new Engine($('car'), { reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, onEvent: e => snd.play(e) }); sheet = new Sheet(); } catch (err) { $('fail').hidden = false; throw err; }
+let E, sheet; try { E = new Engine($('car'), { reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, onEvent: (e, k) => snd.play(e, k) }); sheet = new Sheet(); } catch (err) { $('fail').hidden = false; throw err; }
 const cars = CARS.map(s => buildCar(s, s.paints[save.paints[s.id]] ? save.paints[s.id] : 0));
 let cur = Math.max(0, CARS.findIndex(s => s.id === save.car)), view = 'play';
 window.carsor = E;

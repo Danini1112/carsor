@@ -18,7 +18,7 @@ export class Sound {
     ({
       tap: () => { this.tone(2300, .07, { g: .1 }); this.hiss(.03, 4200, .16); },
       horn: () => { for (const at of [0, .17]) for (const f of [466, 587]) this.tone(f, at ? .3 : .13, { type: 'square', g: .07, at }); },
-      kerb: () => { for (let i = 0; i < 14; i++) this.hiss(.045, i % 2 ? 210 : 290, .5, i * .055, 1.6); }, // rumble strip
+      kerb: () => { for (let i = 0; i < k / .055; i++) this.hiss(.045, i % 2 ? 210 : 290, .5, i * .055, 1.6); }, // rumble strip, k seconds long
       wave: () => this.hiss(.09, 700, .16),
       door: () => { this.hiss(.05, 900, .5); this.tone(170, .09, { g: .25, to: 90 }); },
       open: () => this.hiss(.09, 1900, .2),

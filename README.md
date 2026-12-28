@@ -11,7 +11,7 @@ Your cursor is now a toy car. It drives, drifts and spins donuts.
 | Do this | Get this |
 | --- | --- |
 | Click | Headlights (a rain light on Apex) |
-| Hold | Donuts (Apex spins faster and faster, and the kerbs come out) |
+| Hold | Donuts (Apex spins faster and faster, until kerbs flash up) |
 | Right-click | Doors (Apex has none: the driver waves) |
 | Double-click | Horn |
 | Scroll | Burnout |
