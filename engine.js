@@ -1,12 +1,13 @@
 // Carsor — the cursor: driving and gestures. It only knows a transparent canvas, a pointer and a car.
 import * as THREE from './three.module.min.js';
 import { Stage, SE, CE, canvasTex } from './stage.js';
-import { doorsAt, flashAt, popAt, flipAt, boxAt, ease, clamp } from './clips.js';
+import { doorsAt, flashAt, popAt, flipAt, boxAt, waveAt, kerbAt, KERB, ease, clamp } from './clips.js';
 const { sin, cos, abs, min, max, PI, exp, hypot, atan2, sign, random, tanh } = Math;
 const wrap = a => atan2(sin(a), cos(a)), mix = (a, b, t) => a + (b - a) * t;
 
 export const TUNE = {
   follow: .05, maxTurn: 15, slipK: 95, slipC: 8.5, slipMax: .62,
+  kerbBoost: .6, // the open-wheeler spins up during a donut
   hold: .17, donutSpin: 8.6, shakeStrokes: 5, shakeLen: 55, shakeWithin: 950, boxAfter: 9,
 };
 
@@ -20,6 +21,11 @@ export class Engine {
     // smoke: small puffs that swell, then shrink
     const pm = new THREE.MeshPhysicalMaterial({ color: '#f3f2f0', roughness: .9 }), pg = new THREE.SphereGeometry(1, 16, 12);
     this.puffs = Array.from({ length: 40 }, () => { const p = new THREE.Mesh(pg, pm); p.visible = false; p.userData = { t: 9 }; this.stage.scene.add(p); return p; });
+    // kerbs: a ring of red and white blocks, hidden until the open-wheeler starts a donut
+    const n = 40, da = PI * 2 / n, ri = 4.62, ro = 5.12, rm = (ri + ro) / 2, sh = new THREE.Shape(); sh.absarc(0, 0, ro, -da * .47, da * .47); sh.absarc(0, 0, ri, da * .47, -da * .47, true); sh.closePath();
+    const kg = new THREE.ExtrudeGeometry(sh, { depth: .07, bevelSize: .02, bevelThickness: .035, bevelSegments: 2, curveSegments: 5 }).rotateX(-PI / 2).translate(-rm, .035, 0);
+    this.kerbs = new THREE.InstancedMesh(kg, new THREE.MeshStandardMaterial({ roughness: .7 }), n); this.kerbs.userData = { n, da, rm }; this.kerbs.visible = false; this.kerbs.frustumCulled = false; this.kerbs.receiveShadow = true;
+    for (let i = 0; i < n; i++) this.kerbs.setColorAt(i, new THREE.Color(i % 2 ? '#f1efea' : '#d3202a')); this.stage.scene.add(this.kerbs); this.kerbT = 9; this.kerbC = { x: 0, z: 0 };
     this.pi = 0; this.skids = []; this.last = {};
     this.N = { x: 400, z: 400 }; this.v = { x: 0, z: 0 }; this.th = -.4; this.slip = 0; this.slipV = 0; this.speed = 0;
     for (const k of ['roll', 'pitch', 'bounce']) this[k] = this[k + 'V'] = 0; this.steer = 0; this.spin = 0; this.rear = 0;
@@ -44,11 +50,11 @@ export class Engine {
   wake() { this.idle = 0; if (this.mode === 'case') { this.set('uncase'); this.on('open'); } }
   tap() { this.wake(); this.flashT = 0; this.bounceV += 2; this.on('tap'); }
   honk() { this.wake(); this.flashT = 0; this.bounceV += 4; this.on('horn'); }
-  openDoors() { this.wake(); this.doorT = 0; this.on('door'); }
+  openDoors() { this.wake(); this.doorT = 0; this.on(this.car.spec.formula ? 'wave' : 'door'); }
   burn(k = 1) { this.wake(); this.rev = min(1.4, this.rev + k); }
   flip() { if (this.mode !== 'drive') return; this.idle = 0; this.set('flip'); this.on('flip'); }
   enterCase() { if (this.mode === 'drive') { this.set('case'); this.shut = false; } }
-  donut(time = null) { this.wake(); if (this.mode === 'drive') { this.set('donut'); this.donutFor = time; this.turn = abs(this.om) > .8 ? sign(this.om) : this.turn; } }
+  donut(time = null) { this.wake(); if (this.mode === 'drive') { this.set('donut'); this.donutFor = time; this.kerbed = false; this.turn = abs(this.om) > .8 ? sign(this.om) : this.turn; } }
   press() { this.wake(); this.pressT = 0; }
   release() { this.pressT = null; if (this.mode === 'donut') { this.endDonut(); return true; } return false; }
   endDonut() { this.set('drive'); this.lag = .25; this.slipV += this.turn * 3; }
@@ -73,12 +79,13 @@ export class Engine {
       om = vs / wb; if (vl < -160) om += (vs < 0 ? -1 : 1) * min(9, -vl / 70); // handbrake turn
       om = TUNE.maxTurn * tanh(om / TUNE.maxTurn); if (abs(om) > .8) this.turn = sign(om);
     } else if (this.mode === 'donut') { // the nose stays on the pointer, the rear swings around it
-      follow(.09); om = this.turn * TUNE.donutSpin * (this.reduced ? .35 : 1) * ease(this.mt / .35);
+      follow(.09); om = this.turn * TUNE.donutSpin * (this.reduced ? .35 : 1) * ease(this.mt / .35) * (car.spec.formula ? 1 + TUNE.kerbBoost * ease((this.mt - .3) / .9) : 1);
       if (this.donutFor && this.mt > this.donutFor) this.endDonut();
     } else if (this.mode === 'flip') { if (this.mt > 2.6) { this.set('drive'); this.lag = .8; } }
     else if (this.mode === 'case') { if (!this.shut && this.mt > .8) { this.shut = true; this.on('shut'); } if (this.auto && this.mt > 4) this.wake(); }
     else if (this.mode === 'uncase' && this.mt > .32) { this.set('drive'); this.lag = .5; }
 
+    this.kerbT += dt; if (this.mode === 'donut') { this.kerbC = { ...this.N }; if (this.kerbT < KERB.stay) this.bounceV += sin(this.time * 90) * .5; } // the ring follows the donut, then stays where it ended
     const donut = this.mode === 'donut'; this.om = om; this.th = wrap(this.th + om * dt);
     const vl = vx * cos(this.th) + vz * sin(this.th), sp = hypot(vx, vz); this.speed = mix(this.speed, donut ? 750 : sp, 1 - exp(-dt / .05));
     // drift: the rear steps out, then comes back like a spring
@@ -87,12 +94,13 @@ export class Engine {
     const spring = (p, g, k, c) => { this[p + 'V'] += ((g - this[p]) * k - this[p + 'V'] * c) * dt; this[p] += this[p + 'V'] * dt; };
     const acc = (vl - (this.vl0 || 0)) / dt; this.vl0 = vl;
     spring('roll', donut ? -this.turn * .12 : clamp(-om * vl / 26000, -.17, .17), 210, 13); spring('pitch', clamp(acc / 90000, -.09, .09) + (this.rev > .1 || donut ? .045 : 0), 230, 13); spring('bounce', 0, 420, 13);
-    this.rev = max(0, this.rev - dt * .95); this.flashT += dt; this.hop = min(1, this.hop + dt / .38); const was = this.doorT; this.doorT += dt; if (was < 1.6 && this.doorT >= 1.6) this.on('door'); if (was < 1.6) this.bounceV += was + dt >= 1.6 ? 1.4 : 0;
+    this.rev = max(0, this.rev - dt * .95); this.flashT += dt; this.hop = min(1, this.hop + dt / .38); const was = this.doorT; this.doorT += dt; if (was < 1.6 && this.doorT >= 1.6) this.on(car.spec.formula ? 'wave' : 'door'); if (was < 1.6) this.bounceV += was + dt >= 1.6 ? 1.4 : 0;
     this.spin += vl / u * dt; this.rear += (vl / u + this.rev * 30 + (donut ? 24 : 0)) * dt;
     this.steer = mix(this.steer, donut ? -this.turn * .5 : clamp(atan2(vx * -sin(this.th) + vz * cos(this.th), abs(vl) + 90), -.55, .55) * (vl < 0 ? -1 : 1), 1 - exp(-dt / .06));
 
     const yaw = this.yaw = this.th + this.slip; this.R = { x: this.N.x - cos(yaw) * wb, z: this.N.z - sin(yaw) * wb };
     this.drifting = !this.reduced && (donut && this.mt > .12 || this.mode === 'drive' && this.rev > .35); // smoke and skid marks: only during a donut or a burnout
+    if (this.drifting && donut && car.spec.formula && !this.kerbed) { this.kerbed = true; this.kerbT = 0; this.kerbA = yaw + PI; this.kerbD = this.turn; this.on('kerb'); } // the kerbs start with the skid marks
     if (this.drifting) { if ((this.sm = (this.sm || 0) + dt) > .034) { this.sm = 0; this.smoke(); } this.skid(); } else this.last = {};
     if (!this.auto && this.pointer) this.idle += dt; if (this.mode === 'drive' && this.idle > TUNE.boxAfter && this.speed < 8 && this.rev < .05 && this.pressT == null) this.enterCase();
     for (const p of this.puffs) if (p.visible) { const d = p.userData; d.t += dt; if (d.t > d.life) { p.visible = false; continue; } const s = exp(-dt * 2.5); d.vx *= s; d.vz *= s; p.position.x += d.vx * dt; p.position.y += d.vy * dt; p.position.z += d.vz * dt; p.scale.setScalar(max(.01, d.s * Math.pow(sin(PI * Math.pow(d.t / d.life, .55)), .8))); }
@@ -101,13 +109,22 @@ export class Engine {
   skid() { const a = this.yaw, R = this.R, w = this.unit * .72; for (const s of [-1, 1]) { const p = { x: R.x - sin(a) * w * s, z: R.z + cos(a) * w * s }, q = this.last[s]; if (q && hypot(p.x - q.x, p.z - q.z) < 90 && this.skids.length < 900) this.skids.push({ a: q, b: p, t: this.time }); this.last[s] = p; } }
 
   render() {
-    const car = this.car, u = this.unit, yaw = this.yaw ?? this.th, d = car.half * u + 8, m = this.mode, P = { yaw, roll: this.roll, pitch: this.pitch, steer: this.steer, spin: this.spin, rear: this.rear, squash: this.bounce * .55, doors: doorsAt(this.doorT), flash: flashAt(this.flashT), pop: popAt(this.flashT) };
+    const car = this.car, u = this.unit, yaw = this.yaw ?? this.th, d = car.half * u + 8, m = this.mode, P = { yaw, roll: this.roll, pitch: this.pitch, steer: this.steer, spin: this.spin, rear: this.rear, squash: this.bounce * .55, doors: doorsAt(this.doorT), wave: waveAt(this.doorT), flash: flashAt(this.flashT), pop: popAt(this.flashT) };
     if (this.hop < 1) { P.y = sin(this.hop * PI) * .9; P.squash += .12 * sin(this.hop * PI); }
     if (m === 'flip') Object.assign(P, flipAt(this.mt), { roll: 0 });
     if (m === 'case') { const b = boxAt(this.mt); P.box = b.box; P.lid = b.lid; P.squash += b.squash; } if (m === 'uncase') { P.box = 1 - ease(this.mt / .32); P.lid = 1 - clamp(this.mt / .26); }
     this.stage.apply(car, P, this.N.x - cos(yaw) * d, this.N.z - sin(yaw) * d, u);
-    this.beam.material.opacity = m === 'flip' ? 0 : P.flash * .9; this.beam.position.set(this.N.x - cos(yaw) * 9, 1, this.N.z - sin(yaw) * 9); this.beam.rotation.set(-PI / 2, 0, -yaw); this.beam.scale.set(u * 5, u * 3.4, 1);
+    const rain = car.spec.formula, back = rain ? d + car.half * u * .94 : 9; // the open-wheeler has a red light at the back
+    this.beam.material.opacity = m === 'flip' ? 0 : P.flash * .9; this.beam.material.color.set(rain ? '#ff3a30' : '#ffffff'); this.beam.position.set(this.N.x - cos(yaw) * back, 1, this.N.z - sin(yaw) * back); this.beam.rotation.set(-PI / 2, 0, -yaw + (rain ? PI : 0)); this.beam.scale.set(u * (rain ? 2.4 : 5), u * (rain ? 1.7 : 3.4), 1);
+    this.drawKerbs(u);
     this.r.render(this.stage.scene, this.cam);
+  }
+  drawKerbs(u) {
+    const K = this.kerbs, { n, da, rm } = K.userData, C = this.kerbC; if (!(K.visible = this.kerbT < KERB.end)) return;
+    const M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
+    for (let i = 0; i < n; i++) { // i counts from the tail, in the direction of the spin
+      const a = this.kerbA + this.kerbD * i * da, k = max(.0001, kerbAt(this.kerbT, i / n)); q.setFromAxisAngle(Y, -a); K.setMatrixAt(i, M.compose(p.set(C.x + cos(a) * rm * u, 0, C.z + sin(a) * rm * u), q, s.setScalar(u * k)));
+    } K.instanceMatrix.needsUpdate = true;
   }
   drawSkids(g) {
     g.clearRect(0, 0, this.W, this.H); if (!this.skids.length) return; g.save(); g.scale(1, SE); g.lineCap = 'butt'; g.lineWidth = this.unit * .2;

@@ -10,9 +10,9 @@ Your cursor is now a toy car. It drives, drifts and spins donuts.
 
 | Do this | Get this |
 | --- | --- |
-| Click | Headlights |
-| Hold | Donuts |
-| Right-click | Doors |
+| Click | Headlights (a rain light on Apex) |
+| Hold | Donuts (with Apex, the kerbs come out) |
+| Right-click | Doors (Apex has none: the driver waves) |
 | Double-click | Horn |
 | Scroll | Burnout |
 | Shake | Barrel roll |
@@ -30,7 +30,7 @@ Then open http://localhost:8000.
 
 ## Files
 
-- `cars.js`: the eleven car models
+- `cars.js`: the twelve car models
 - `engine.js`, `stage.js`: motion, camera and rendering
 - `clips.js`, `sheet.js`: the animations and their frame-by-frame view
 - `sound.js`: synthesised sounds, no audio files

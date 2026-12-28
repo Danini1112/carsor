@@ -46,9 +46,10 @@ export class Stage {
     S.position.y = q * .25; S.scale.set(1 - q * .4, 1 + q, 1 - q * .4); S.rotation.set(P.roll || 0, 0, P.pitch || 0);
     for (const w of car.wheels) { w.steer.rotation.y = w.front ? -(P.steer || 0) : 0; w.spin.rotation.z = -((w.front ? P.spin : P.rear ?? P.spin) || 0) / w.r * w.s; }
     for (const d of car.doors) d.rotation.y = d.userData.s * (P.doors || 0) * 1.05;
+    if (car.driver) { const k = P.doors || 0, { root, arm } = car.driver; root.position.y = k * .24; arm.visible = k > .02; arm.scale.setScalar(max(.01, k)); arm.rotation.x = .5 + (P.wave || 0) * .4; }
     for (const g of car.pops) { g.visible = (P.pop || 0) > .02; if (!g.userData.fix) g.rotation.z = g.userData.tilt * (1 - (P.pop || 0)) + (P.pop || 0) * .5; }
     car.head.emissiveIntensity = (P.flash || 0) * 2.2;
-    const L = car.spec.len, W = car.wide; this.tg.position.set(x, .4, z); this.tg.rotation.y = -yaw; this.touch.scale.set(L * 1.34 * u, W * 1.72 * u, 1); this.touch.material.opacity = .72 * max(0, 1 - (P.y || 0) * .7) * (1 - (P.box || 0) * .6);
+    const L = car.spec.len, W = car.wide; this.tg.position.set(x, car.spec.formula ? .012 * u : .4, z); this.tg.rotation.y = -yaw; this.touch.scale.set(L * 1.34 * u, W * 1.72 * u, 1); this.touch.material.opacity = .72 * max(0, 1 - (P.y || 0) * .7) * (1 - (P.box || 0) * .6);
     const b = P.box || 0, k = P.lid || 0; this.box.visible = b > .001; if (this.box.visible) { this.box.position.set(x, 0, z); this.box.rotation.y = -yaw; this.box.scale.set(u * max(1, (L + .36) / 4.4), u, u); /* the case stretches for the long cars */ this.base.position.y = .3 * b; this.base.scale.setScalar(max(.01, .7 + .3 * b)); this.lid.position.y = .3 + (1 - k * k) * 5; this.lid.traverse(m => { if (m.material) m.material.opacity = m.userData.o * k; }); }
     // the sun follows the car: its shadow stays sharp whatever the screen size
     const s = this.sun, c = s.shadow.camera, r = 4.6 * u; s.target.position.set(x, 0, z); s.position.set(x - 5 * u, 11 * u, z + 1.5 * u);

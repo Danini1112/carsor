@@ -18,7 +18,7 @@ let cur = Math.max(0, CARS.findIndex(s => s.id === save.car)), view = 'play';
 window.carsor = E;
 
 /* ---------- choices ---------- */
-const MOVES = [['flash', () => E.tap()], ['donut', () => E.donut(1.7)], ['doors', () => E.openDoors()], ['horn', () => E.honk()], ['burn', () => E.burn(1.3)], ['flip', () => E.flip()], ['box', () => E.enterCase()]];
+const MOVES = [['flash', () => E.tap()], ['donut', () => E.donut(CARS[cur].formula ? 2.3 : 1.7)], ['doors', () => E.openDoors()], ['horn', () => E.honk()], ['burn', () => E.burn(1.3)], ['flip', () => E.flip()], ['box', () => E.enterCase()]];
 $('moves').innerHTML = MOVES.map(([k]) => `<button data-m="${k}"><b>${CLIPS[k].label}</b> <span>${CLIPS[k].hint}</span></button>`).join('');
 $('moves').onclick = e => { const b = e.target.closest('button'); if (b) { if (b.dataset.m !== 'box') E.wake(); MOVES.find(m => m[0] === b.dataset.m)[1](); } };
 for (const c of $$('.cars')) { c.innerHTML = CARS.map((s, i) => `<button data-i="${i}"><canvas width="${132 * 2}" height="${88 * 2}"></canvas>${s.name}</button>`).join(''); c.onclick = e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.i); }; }
@@ -28,8 +28,9 @@ $('size').onclick = () => { save.size = (save.size + 1) % 3; keep(); E.unit = un
 const unit = () => SIZES[save.size][1] * (innerWidth < 700 ? .78 : 1);
 function thumb(i) { for (const c of $$('.cars')) sheet.shot(cars[i], { yaw: .62 }, c.children[i].firstChild.getContext('2d'), 0, 0, 132, 88, { span: 5.5, up: .78, dpr: 2 }); if (i !== cur) cars[i].rest(); }
 function choose(i) { if (i === cur) { E.honk(); return; } cur = i; save.car = CARS[i].id; keep(); if (E.mode !== 'drive') E.set('drive'); E.setCar(cars[i]); E.idle = 0; snd.play('pick'); cars.forEach(c => c.wire(wire && c === cars[cur])); ui(); stale(); }
+const label = k => CARS[cur].says?.[k] || CLIPS[k].label; // some cars name a gesture their own way
 function ui() {
-  const s = CARS[cur]; $('name').textContent = s.name; $('type').textContent = s.type;
+  const s = CARS[cur]; for (const b of $$('#moves button, #clips button, .strip')) { const k = b.dataset.m || b.dataset.k; (b.querySelector('b') || b).textContent = label(k); b.querySelector('canvas')?.setAttribute('aria-label', label(k) + ', frame by frame'); } $('name').textContent = s.name; $('type').textContent = s.type;
   for (const c of $$('.paints')) { const had = c.contains(document.activeElement) && document.activeElement.dataset.i; c.innerHTML = s.paints.map(([n, h, k], i) => `<button data-i="${i}" aria-pressed="${i === cars[cur].paint}" aria-label="${n}" title="${n}" style="--c:${h}${k ? `;--d:${k}` : ''}"><i></i></button>`).join(''); if (had) c.children[had]?.focus(); }
   for (const c of $$('.cars')) [...c.children].forEach((b, i) => b.setAttribute('aria-pressed', i === cur));
   $('sound').setAttribute('aria-pressed', snd.enabled); $('size').textContent = SIZES[save.size][0]; $('size').setAttribute('aria-label', 'Car size: ' + SIZES[save.size][0]);

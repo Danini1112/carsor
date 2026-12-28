@@ -18,6 +18,8 @@ export class Sound {
     ({
       tap: () => { this.tone(2300, .07, { g: .1 }); this.hiss(.03, 4200, .16); },
       horn: () => { for (const at of [0, .17]) for (const f of [466, 587]) this.tone(f, at ? .3 : .13, { type: 'square', g: .07, at }); },
+      kerb: () => { for (let i = 0; i < 14; i++) this.hiss(.045, i % 2 ? 210 : 290, .5, i * .055, 1.6); }, // rumble strip
+      wave: () => this.hiss(.09, 700, .16),
       door: () => { this.hiss(.05, 900, .5); this.tone(170, .09, { g: .25, to: 90 }); },
       open: () => this.hiss(.09, 1900, .2),
       flip: () => { this.hiss(.5, 800, .14); this.hiss(.08, 600, .7, .6); this.tone(1500, .1, { g: .1, at: .6 }); this.hiss(.06, 600, .5, 2.25); },
