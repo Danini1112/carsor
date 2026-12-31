@@ -121,4 +121,4 @@ function frame(now) {
 }
 // the graphics card prepares the car first, without holding the page; the loader leaves with the first picture
 E.stage.scene.add(car(cur).root); const go = () => requestAnimationFrame(t => { frame(t); root.classList.remove('loading'); });
-E.r.compileAsync(E.stage.scene, E.cam).then(go, go);
+Promise.race([E.r.compileAsync(E.stage.scene, E.cam), new Promise(r => setTimeout(r, 2500))]).then(go, go); // never wait for ever
