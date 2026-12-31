@@ -18,11 +18,12 @@ const INSIDE = css(
   '.car{transition:opacity .18s}',
   '.away .car{opacity:0}',
   'i{width:10px;height:10px;margin:-5px;border-radius:50%;background:#1d1d1f;box-shadow:0 0 0 2.5px #fff}',
+  'i.hand{width:14px;height:14px;margin:-7px;background:none;box-shadow:inset 0 0 0 2.5px #1d1d1f,0 0 0 2.5px #fff}',
   '[hidden]{display:none}',
   '@media print{:host{display:none!important}}',
 );
-// The pointer is hidden on the root only. Whatever sets its own cursor (links, fields, buttons) keeps it.
-const PAGE = css(':root{cursor:none}', ':modal{cursor:auto}', ':popover-open{cursor:auto}', ':fullscreen:not(:root){cursor:auto}');
+// The pointer is hidden on the root, and over what shows the hand (links, buttons): there the car's dot becomes a ring. Fields keep their own cursor.
+const PAGE = css(':root{cursor:none}', '[data-carsor-hand]{cursor:none!important}', ':modal{cursor:auto}', ':popover-open{cursor:auto}', ':fullscreen:not(:root){cursor:auto}');
 
 export class Embed {
   constructor(options = {}) {
@@ -78,11 +79,12 @@ export class Embed {
   }
   over(e) { // the dot stands in for the pointer only where the pointer is really hidden
     const t = e.composedPath()[0]; if (!(t instanceof Element)) return; if (t.tagName === 'IFRAME') { this.leave(); return; }
-    this.dot.hidden = this.away || getComputedStyle(t).cursor !== 'none';
+    let c = getComputedStyle(t).cursor; if (c === 'pointer' && !this.away) { t.setAttribute('data-carsor-hand', ''); c = 'none'; }
+    this.dot.hidden = this.away || c !== 'none'; this.dot.classList.toggle('hand', t.hasAttribute('data-carsor-hand'));
   }
   down(e) {
     if (e.pointerType !== 'mouse') return; if (this.sound.enabled) this.sound.start(); if (e.button !== 0 || this.away) return;
-    this.at = [e.clientX, e.clientY]; const t = e.composedPath()[0]; if (t.closest?.(CONTROLS) || getComputedStyle(t).cursor === 'pointer') return;
+    this.at = [e.clientX, e.clientY]; const t = e.composedPath()[0]; if (t.closest?.(CONTROLS) || t.closest?.('[data-carsor-hand]') || getComputedStyle(t).cursor === 'pointer') return;
     this.held = this.at; this.E.press();
   }
   up(e) {

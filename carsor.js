@@ -3,7 +3,7 @@
 // Options: data-car, data-paint, data-size (small, medium, large), data-sound ("on"; silent by default).
 // This file stays tiny: the car itself loads once the page has finished, and only where there is a mouse.
 (() => {
-  const VERSION = 'v1'; // raise it (v2, v3…) when embed.js or a file it imports changes: browsers keep each version for a year
+  const VERSION = 'v2'; // raise it (v2, v3…) when embed.js or a file it imports changes: browsers keep each version for a year
   const tag = document.currentScript || document.querySelector('script[src*="/carsor.js"]');
   if (!tag || window.Carsor) return;
   if (!matchMedia('(any-pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
