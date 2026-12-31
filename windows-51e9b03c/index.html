@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carsor for Windows</title><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap">
+<style>
+:root{--bg:#f5f5f7;--ink:#1d1d1f;--soft:#6e6e73;--card:#fff;--line:#dedee3;--hover:#e8e8ed;--blue:#0071e3;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.4 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",sans-serif;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;overflow-x:clip}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{height:60px;padding:0 24px;display:flex;align-items:center}header a{font-size:19px;font-weight:600;letter-spacing:-.02em;color:inherit;text-decoration:none}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,5vh,56px) 24px 0}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:center;padding-bottom:clamp(56px,10vh,112px)}
+h1{margin:0;font-size:clamp(44px,7vw,96px);font-weight:600;line-height:1;letter-spacing:-.05em;text-wrap:balance}
+.lead{margin:18px 0 32px;max-width:26em;font-size:clamp(19px,1.9vw,25px);line-height:1.3;color:var(--soft);letter-spacing:-.018em;text-wrap:pretty}
+.get{display:inline-flex;align-items:center;min-height:56px;padding:0 30px;border-radius:28px;background:var(--ink);color:#fff;font-size:18px;font-weight:500;text-decoration:none}.get:hover{background:#000}
+.meta{margin:14px 0 0;font-size:15px;color:var(--soft)}
+/* the car in front of a right-click menu: what the desktop version adds */
+.scene{position:relative;justify-self:center;width:min(440px,100%);padding:0 0 0 32%}
+.menu{padding:8px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px #0000000d,0 18px 48px #0000001a;font-size:16px}
+.menu span{display:block;padding:11px 16px 11px 60px;border-radius:11px}.menu .on{background:var(--bg)}.menu hr{margin:7px 10px;border:0;border-top:1px solid var(--line)}
+.scene img{position:absolute;left:-6%;top:50%;width:60%;height:auto;transform:translateY(-44%)}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:20px 32px;padding-bottom:clamp(48px,8vh,84px)}
+h2{margin:0;font-size:clamp(26px,2.5vw,34px);font-weight:600;line-height:1.12;letter-spacing:-.035em;text-wrap:balance}
+ol,ul{margin:0;padding:0;list-style:none}
+ol{counter-reset:s;background:var(--card);border-radius:28px;padding:10px 32px}ol li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);padding:24px 0}ol li+li{border-top:1px solid var(--line)}
+ol li:before{content:counter(s);font-size:26px;font-weight:600;line-height:1.15;letter-spacing:-.035em;color:var(--soft)}ol b{display:block;font-size:22px;font-weight:600;line-height:1.3;letter-spacing:-.025em}ol span{display:block;margin-top:5px;max-width:38em;color:var(--soft);text-wrap:pretty}
+ul{border-top:1px solid var(--line)}ul li{padding:16px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:4px 24px}ul b{font-weight:600}ul span{overflow-wrap:anywhere;color:var(--soft);text-wrap:pretty}
+em{font-style:normal;white-space:nowrap;font-weight:500;color:var(--ink)}
+section a,footer a{color:inherit;text-underline-offset:3px;text-decoration-color:#c7c7cc}section a:hover,footer a:hover{color:var(--ink)}
+footer{padding:0 24px 24px;text-align:center;font-size:13px;color:var(--soft)}footer a{display:inline-block;padding:4px 0}
+@media(max-width:900px){.hero,section{grid-template-columns:minmax(0,1fr)}.hero{gap:48px}.scene{justify-self:start}}
+@media(max-width:620px){header{padding:0 16px}main{padding:12px 16px 0}ol{padding:4px 20px}ol li{grid-template-columns:32px minmax(0,1fr);padding:20px 0}ol b{font-size:19px}ul li{grid-template-columns:minmax(0,1fr)}.get{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<header><a href="https://carsor.dadamlab.studio/">Carsor</a></header>
+<main>
+<div class="hero"><div>
+<h1>Carsor for Windows.</h1>
+<p class="lead">An early test version. The car takes over from your cursor on the whole desktop, menus included.</p>
+<a class="get" href="/windows-51e9b03c/Carsor-Windows-0.1.2.zip" download>Download for Windows</a>
+<p class="meta">Version 0.1.2, 0.7 MB. For Windows 10 or 11, 64-bit.</p>
+</div>
+<div class="scene" aria-hidden="true"><div class="menu"><span>View</span><span>Sort by</span><span>Refresh</span><hr><span class="on">Display settings</span><span>Personalize</span><hr><span>Open in Terminal</span></div><img src="/car.png" alt="" width="840" height="560"></div></div>
+<section aria-labelledby="s1"><h2 id="s1">Start the engine.</h2><ol>
+<li><div><b>Unzip the folder</b><span>Right-click the zip, choose <em>Extract All</em>, and keep the files together.</span></div></li>
+<li><div><b>Open Carsor.exe</b><span>Windows may warn you, because this test version is not signed yet. Choose <em>More info</em>, then <em>Run anyway</em>.</span></div></li>
+<li><div><b>Say yes when you see the car</b><span>Your normal cursor stays until you do.</span></div></li>
+</ol></section>
+<section aria-labelledby="s2"><h2 id="s2">Good to know.</h2><ul>
+<li><b>Quit</b><span>Press <em>Ctrl + Alt + Q</em> at any time.</span></li>
+<li><b>Car, size and sound</b><span>Right-click the Carsor icon near the clock. Sound is off at first.</span></li>
+<li><b>Gestures</b><span>Click for the headlights, right-click for the doors, double-click for the horn. Hold still for donuts, shake for a barrel roll.</span></li>
+<li><b>Your normal cursor</b><span>It comes back when Carsor stops. If it ever does not, open Carsor again.</span></li>
+<li><b>Photoshop, Figma and others</b><span>Apps that draw their own cursor show it next to the car.</span></li>
+<li><b>Antivirus</b><span>If yours names a threat, do not open Carsor, and send me what it says.</span></li>
+<li><b>Remove it</b><span>Quit Carsor, then delete its folder and <em>%LOCALAPPDATA%\Carsor</em>.</span></li>
+<li><b>Something feels off?</b><span>Tell me on <a href="https://ko-fi.com/oudamuy" target="_blank" rel="noopener">Ko-fi</a>. It helps a lot.</span></li>
+</ul></section>
+</main>
+<footer>This page is not listed anywhere. Please do not share the link.</footer>
+</body>
+</html>
