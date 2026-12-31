@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<!-- Carsor — for the makers: draws the pictures of the car row. Open it after changing cars.js, stage.js or a colour, and replace thumbs-0.webp to thumbs-3.webp with the four files it gives. -->
+<html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Carsor thumbnails</title>
+<body style="font:16px/1.5 system-ui;margin:24px;background:#f5f5f7"><p>One file per colour. Save each one under its own name.</p>
+<script type="module">
+import { CARS, buildCar } from './cars.js';
+import { Sheet } from './sheet.js';
+const W = 132, H = 88, sheet = new Sheet(), rows = Array.from({ length: Math.max(...CARS.map(s => s.paints.length)) }, () => Object.assign(document.createElement('canvas'), { width: W * 2 * CARS.length, height: H * 2 }));
+CARS.forEach((s, i) => { const car = buildCar(s, 0); rows.forEach((c, k) => { car.setPaint(s.paints[k] ? k : 0); sheet.shot(car, { yaw: .62 }, c.getContext('2d'), i * W, 0, W, H, { span: 5.5, up: .78, dpr: 2 }); }); car.rest(); });
+rows.forEach((c, k) => { const a = document.createElement('a'); a.download = `thumbs-${k}.webp`; a.href = c.toDataURL('image/webp', .92); a.textContent = a.download; c.style.cssText = 'display:block;max-width:100%'; document.body.append(a, c); });
+document.title = 'ready';
+</script>

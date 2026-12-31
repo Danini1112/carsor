@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="loading">
 <head>
 <meta charset="utf-8">
 <title>Carsor, the toy car cursor</title>
@@ -11,6 +11,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,800&display=swap">
+<link rel="preload" as="image" type="image/webp" href="thumbs-0.webp"><link rel="modulepreload" href="main.js"><link rel="modulepreload" href="three.module.min.js"><link rel="modulepreload" href="three.core.min.js"><link rel="modulepreload" href="cars.js"><link rel="modulepreload" href="engine.js"><link rel="modulepreload" href="stage.js"><link rel="modulepreload" href="clips.js"><link rel="modulepreload" href="sheet.js"><link rel="modulepreload" href="sound.js"><link rel="modulepreload" href="menu.js">
 <style>
 :root{--bg:#f5f5f7;--ink:#1d1d1f;--soft:#6e6e73;--card:#fff;--line:#dedee3;--blue:#0071e3;color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -51,6 +52,13 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
 #dot{position:fixed;left:0;top:0;z-index:9;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px #fff;pointer-events:none;opacity:0}
 #menu{position:fixed;z-index:8;min-width:188px;padding:6px;border-radius:16px;background:var(--card);box-shadow:0 0 0 .5px #0000001f,0 12px 36px #00000029;user-select:none;-webkit-user-select:none;animation:menu .13s cubic-bezier(.2,.8,.3,1)}#menu:focus{outline:none}
 #menu button{display:block;width:100%;height:38px;padding:0 22px 0 44px;border-radius:10px;font-size:15px;text-align:left;white-space:nowrap}#menu button:focus{outline:none;background:var(--ink);color:#fff}@keyframes menu{from{opacity:0;transform:scale(.96)}}@media(prefers-reduced-motion:reduce){#menu{animation:none}}
+/* loader: a dot spins a donut and leaves its mark, seen at the same angle as the car. Only transforms move, so it stays smooth while the page works */
+#play,#sheet{transition:opacity .4s}.loading #play,.loading #sheet{opacity:0;pointer-events:none}
+#load{position:fixed;left:50%;top:50%;z-index:3;width:76px;height:76px;margin:-38px;transform:scaleY(.643);pointer-events:none;opacity:0;transition:opacity .2s}.loading #load{opacity:1;transition:opacity .3s .25s}
+#load i{position:absolute;inset:0;animation:spin 1.05s linear infinite paused}.loading #load i{animation-play-state:running}
+#load i:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#1d1d1f00 12%,#1d1d1f59);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 4.5px),#000 calc(100% - 4px));mask:radial-gradient(closest-side,#0000 calc(100% - 4.5px),#000 calc(100% - 4px))}
+#load i:after{content:"";position:absolute;left:50%;top:2.250px;width:13px;height:13px;margin:-6.500px;border-radius:50%;background:var(--ink)}
+@keyframes spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#load i{animation-duration:4s}}
 #fail{position:fixed;inset:auto 20px 40px;z-index:20;margin:0;padding:18px;background:var(--card);border-radius:18px}
 @media(max-width:1000px){#moves{justify-content:flex-start}}
 @media(max-width:1090px){.lk[data-link=github]{display:none}}@media(max-width:1010px){.lk[data-link=desktop]{display:none}}
@@ -62,9 +70,10 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
 </head>
 <body>
 <canvas id="skids" aria-hidden="true"></canvas>
+<div id="load" role="status" aria-label="Loading the cars"><i></i></div>
 <header>
 <h1>Carsor</h1>
-<div class="seg" id="tabs" role="group" aria-label="View"><button data-v="play">Play</button><button data-v="animations">Animations</button></div>
+<div class="seg" id="tabs" role="group" aria-label="View"><button data-v="play" aria-pressed="true">Play</button><button data-v="animations">Animations</button></div>
 <div id="tools"><a class="lk" data-link="add" hidden>Add to your site</a><a class="lk" data-link="desktop" hidden>Desktop app</a><a class="lk" data-link="github" target="_blank" rel="noopener" hidden>GitHub</a><a class="ic" data-link="kofi" target="_blank" rel="noopener" aria-label="Support on Ko-fi" title="Support on Ko-fi" hidden><svg viewBox="0 0 24 24"><path d="M12 20C5 15.500 3.500 12 3.500 9a4.500 4.500 0 0 1 8.500-2 4.500 4.500 0 0 1 8.500 2c0 3-1.500 6.500-8.500 11Z"/></svg></a>
 <button class="ic" id="size" aria-label="Car size" title="Size">M</button>
 <button class="ic" id="sound" aria-pressed="true" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/><path class="on" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>

@@ -13,8 +13,10 @@ const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } ca
 save.paints ??= {}; const SIZES = [['S', 24], ['M', 33], ['L', 52]]; if (!(save.size in SIZES)) save.size = 1;
 const snd = new Sound(); snd.enabled = save.sound !== false;
 const DPR = Math.min(devicePixelRatio || 1, 2);
-let E, sheet; try { E = new Engine($('car'), { reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, onEvent: (e, k) => snd.play(e, k) }); sheet = new Sheet(); } catch (err) { $('fail').hidden = false; throw err; }
-const cars = CARS.map(s => buildCar(s, s.paints[save.paints[s.id]] ? save.paints[s.id] : 0));
+let E; try { E = new Engine($('car'), { reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, onEvent: (e, k) => snd.play(e, k) }); } catch (err) { $('fail').hidden = false; root.classList.remove('loading'); throw err; }
+// Only the chosen car is built before the page shows. The others, and the studio of the sheets, are made on demand or while nothing moves.
+const cars = CARS.map(() => null), paintOf = i => CARS[i].paints[save.paints[CARS[i].id]] ? save.paints[CARS[i].id] : 0, car = i => cars[i] ??= buildCar(CARS[i], paintOf(i));
+let sheet; const studio = () => sheet ??= new Sheet();
 let cur = Math.max(0, CARS.findIndex(s => s.id === save.car)), view = 'play';
 window.carsor = E;
 
@@ -27,12 +29,13 @@ for (const c of $$('.paints')) c.onclick = e => { const b = e.target.closest('bu
 $('sound').onclick = () => { snd.toggle(!snd.enabled); save.sound = snd.enabled; keep(); ui(); };
 $('size').onclick = () => { save.size = (save.size + 1) % 3; keep(); E.unit = unit(); E.hop = 0; snd.play('pick'); ui(); };
 const unit = () => SIZES[save.size][1] * (innerWidth < 700 ? .78 : 1);
-function thumb(i) { for (const c of $$('.cars')) sheet.shot(cars[i], { yaw: .62 }, c.children[i].firstChild.getContext('2d'), 0, 0, 132, 88, { span: 5.5, up: .78, dpr: 2 }); if (i !== cur) cars[i].rest(); }
-function choose(i) { if (i === cur) { E.honk(); return; } cur = i; save.car = CARS[i].id; keep(); if (E.mode !== 'drive') E.set('drive'); E.setCar(cars[i]); E.idle = 0; snd.play('pick'); cars.forEach(c => c.wire(wire && c === cars[cur])); ui(); stale(); }
+// The pictures of the row are ready-made, one file per colour (see thumbs.html).
+const rows = []; function thumb(i) { const k = paintOf(i), im = rows[k] ??= Object.assign(new Image(), { src: `thumbs-${k}.webp` }); im.decode().then(() => { if (paintOf(i) !== k) return; for (const c of $$('.cars')) { const g = c.children[i].firstChild.getContext('2d'); g.clearRect(0, 0, 264, 176); g.drawImage(im, i * 264, 0, 264, 176, 0, 0, 264, 176); } }, () => { rows[k] = undefined; }); }
+function choose(i) { if (i === cur) { E.honk(); return; } cur = i; save.car = CARS[i].id; keep(); if (E.mode !== 'drive') E.set('drive'); E.setCar(car(i)); E.idle = 0; snd.play('pick'); cars.forEach(c => c?.wire(wire && c === cars[cur])); ui(); stale(); }
 const label = k => CARS[cur].says?.[k] || CLIPS[k].label; // some cars name a gesture their own way
 function ui() {
   const s = CARS[cur]; for (const b of $$('#moves button, #clips button, .strip')) { const k = b.dataset.m || b.dataset.k; (b.querySelector('b') || b).textContent = label(k); b.querySelector('canvas')?.setAttribute('aria-label', label(k) + ', frame by frame'); } $('name').textContent = s.name; $('type').textContent = s.type;
-  for (const c of $$('.paints')) { const had = c.contains(document.activeElement) && document.activeElement.dataset.i; c.innerHTML = s.paints.map(([n, h, k], i) => `<button data-i="${i}" aria-pressed="${i === cars[cur].paint}" aria-label="${n}" title="${n}" style="--c:${h}${k ? `;--d:${k}` : ''}"><i></i></button>`).join(''); if (had) c.children[had]?.focus(); }
+  for (const c of $$('.paints')) { const had = c.contains(document.activeElement) && document.activeElement.dataset.i; c.innerHTML = s.paints.map(([n, h, k], i) => `<button data-i="${i}" aria-pressed="${i === paintOf(cur)}" aria-label="${n}" title="${n}" style="--c:${h}${k ? `;--d:${k}` : ''}"><i></i></button>`).join(''); if (had) c.children[had]?.focus(); }
   for (const c of $$('.cars')) [...c.children].forEach((b, i) => b.setAttribute('aria-pressed', i === cur));
   $('sound').setAttribute('aria-pressed', snd.enabled); $('size').textContent = SIZES[save.size][0]; $('size').setAttribute('aria-label', 'Car size: ' + SIZES[save.size][0]);
   for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.v === view);
@@ -68,11 +71,11 @@ function fit() { const v = $('view'), w = v.clientWidth; v.width = w * DPR; v.he
 function strip(el) { // one row: 6, 10 or 14 frames spread over the whole animation
   const k = el.dataset.k, c = el.querySelector('canvas'), w = c.clientWidth, n = Math.min(CLIPS[k].n, w < 560 ? 6 : w < 900 ? 10 : 14), cw = Math.floor(w / n), h = Math.round(cw * (k === 'flip' || k === 'box' ? 1.3 : .9));
   c.width = w * DPR; c.height = h * DPR; c.style.height = h + 'px'; const g = c.getContext('2d');
-  for (let i = 0; i < n; i++) { const P = turned(sheet.frame(k, Math.floor(i * CLIPS[k].n / n))); sheet.shot(cars[cur], P, g, i * cw, 0, cw, h, { span: 4.9, up: k === 'flip' || k === 'box' ? 1.5 : .72, dpr: DPR }); }
+  for (let i = 0; i < n; i++) { const P = turned(studio().frame(k, Math.floor(i * CLIPS[k].n / n))); studio().shot(cars[cur], P, g, i * cw, 0, cw, h, { span: 4.9, up: k === 'flip' || k === 'box' ? 1.5 : .72, dpr: DPR }); }
 }
 function sheetFrame(dt) {
   const c = CLIPS[clip]; if (running) at = (at + dt * speed * c.n / c.dur) % c.n; const f = Math.floor(at) % c.n;
-  if (f !== lastF) { lastF = f; const v = $('view'), w = v.width / DPR, h = v.height / DPR; sheet.shot(cars[cur], turned(sheet.frame(clip, f)), v.getContext('2d'), 0, 0, w, h, { span: 6.4, up: 1.1, dpr: DPR }); $('frame').textContent = `Frame ${f + 1} of ${c.n}`; $('scrub').value = f; }
+  if (f !== lastF) { lastF = f; const v = $('view'), w = v.width / DPR, h = v.height / DPR; studio().shot(cars[cur], turned(studio().frame(clip, f)), v.getContext('2d'), 0, 0, w, h, { span: 6.4, up: 1.1, dpr: DPR }); $('frame').textContent = `Frame ${f + 1} of ${c.n}`; $('scrub').value = f; }
   for (const el of dirty) if (el.near) { dirty.delete(el); strip(el); break; } // one row per displayed frame, to stay smooth
 }
 
@@ -102,16 +105,20 @@ document.addEventListener('pointerleave', () => { tip = null; });
 const lap = t => { const a = t * .85 + 2.4; return { x: innerWidth * (.5 + .36 * Math.cos(a)), z: innerHeight * (.4 + .23 * Math.sin(a)) / SE }; };
 function layout() { E.size(innerWidth, innerHeight); E.unit = unit(); const k = $('skids'); k.width = innerWidth; k.height = innerHeight; if (view !== 'play') { fit(); stale(); } }
 let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(layout); });
-E.setCar(cars[cur]); layout(); { const p = lap(0), q = lap(.05); E.N = { ...p }; E.target = p; E.th = Math.atan2(q.z - p.z, q.x - p.x); E.auto = lap; } cars.forEach((_, i) => thumb(i)); panel(); route();
-const sk = $('skids').getContext('2d'), chip = $$('#moves button').map(b => [b, b.dataset.m]); let last = 0, drew = false;
+E.setCar(car(cur)); layout(); { const p = lap(0), q = lap(.05); E.N = { ...p }; E.target = p; E.th = Math.atan2(q.z - p.z, q.x - p.x); E.auto = lap; } cars.forEach((_, i) => thumb(i)); panel(); route();
+const sk = $('skids').getContext('2d'), chip = $$('#moves button').map(b => [b, b.dataset.m]); let last = 0, drew = false, quiet = 0;
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (now - (last || now - 16)) / 1000); last = now; if (dt <= 0) return;
   for (let r = dt; r > 1e-4; r -= 1 / 120) E.step(Math.min(r, 1 / 120));
   if (view !== 'play') sheetFrame(dt);
   const seen = view === 'play' || tip && !touch; $('car').hidden = !seen; if (seen) { if (E.skids.length || drew) { E.drawSkids(sk); drew = E.skids.length > 0; } E.render(); }
+  // one job at a time, and only while the car stands still: driving never stutters
+  quiet = E.speed < 1 && !E.auto && E.mode === 'drive' && !held && view === 'play' ? quiet + dt : 0; if (quiet > .8) { const i = cars.indexOf(null); if (i >= 0) car(i); else studio(); quiet = i < 0 && sheet ? -1e9 : .5; }
   snd.drive(E.mode === 'flip' || !seen ? 0 : E.speed + E.rev * 900, seen && E.drifting);
   const act = { flash: E.flashT < .5, horn: false, donut: E.mode === 'donut', doors: E.doorT < 1.6, burn: E.rev > .1, flip: E.mode === 'flip', box: E.mode === 'case' };
   for (const [b, m] of chip) if (b.was !== act[m]) b.classList.toggle('on', b.was = act[m]);
   const d = $('dot'), on = tip && !touch; d.style.opacity = on ? 1 : 0; if (on) d.style.transform = `translate(${tip[0]}px,${tip[1]}px)`;
 }
-requestAnimationFrame(frame);
+// the graphics card prepares the car first, without holding the page; the loader leaves with the first picture
+E.stage.scene.add(car(cur).root); const go = () => requestAnimationFrame(t => { frame(t); root.classList.remove('loading'); });
+E.r.compileAsync(E.stage.scene, E.cam).then(go, go);
