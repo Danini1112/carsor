@@ -18,11 +18,8 @@ h1{margin:0;font-size:clamp(44px,7vw,96px);font-weight:600;line-height:1;letter-
 .lead{margin:18px 0 32px;max-width:26em;font-size:clamp(19px,1.9vw,25px);line-height:1.3;color:var(--soft);letter-spacing:-.018em;text-wrap:pretty}
 .get{display:inline-flex;align-items:center;min-height:56px;padding:0 30px;border-radius:28px;background:var(--ink);color:#fff;font-size:18px;font-weight:500;text-decoration:none}.get:hover{background:#000}
 .meta{margin:14px 0 0;font-size:15px;color:var(--soft)}
-/* the car in front of a right-click menu: what the desktop version adds */
-.scene{position:relative;justify-self:center;width:min(440px,100%);padding:0 0 0 32%}
-.menu{padding:8px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px #0000000d,0 18px 48px #0000001a;font-size:16px}
-.menu span{display:block;padding:11px 16px 11px 60px;border-radius:11px}.menu .on{background:var(--bg)}.menu hr{margin:7px 10px;border:0;border-top:1px solid var(--line)}
-.scene img{position:absolute;left:-6%;top:50%;width:60%;height:auto;transform:translateY(-44%)}
+/* the real menu of the app, as it opens from the icon near the clock */
+.scene{justify-self:center;display:block;width:min(384px,100%);height:auto;border-radius:16px;box-shadow:0 0 0 1px #0000000d,0 18px 48px #0000001a}
 section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:20px 32px;padding-bottom:clamp(48px,8vh,84px)}
 h2{margin:0;font-size:clamp(26px,2.5vw,34px);font-weight:600;line-height:1.12;letter-spacing:-.035em;text-wrap:balance}
 ol,ul{margin:0;padding:0;list-style:none}
@@ -45,7 +42,7 @@ footer{padding:0 24px 24px;text-align:center;font-size:13px;color:var(--soft)}fo
 <a class="get" href="/windows-51e9b03c/Carsor-Windows-1.0.1.zip" download>Download for Windows</a>
 <p class="meta">Version 1.0.1, 0.8 MB. For Windows 10 or 11, 64-bit.</p>
 </div>
-<div class="scene" aria-hidden="true"><div class="menu"><span>View</span><span>Sort by</span><span>Refresh</span><hr><span class="on">Display settings</span><span>Personalize</span><hr><span>Open in Terminal</span></div><img src="/car.png" alt="" width="840" height="560"></div></div>
+<img class="scene" src="/windows-51e9b03c/menu.webp" width="864" height="1152" alt="The Carsor menu on Windows: twelve cars to choose from, three sizes, sound, pause and quit."></div>
 <section aria-labelledby="s1"><h2 id="s1">Start the engine.</h2><ol>
 <li><div><b>Unzip the folder</b><span>Right-click the zip, choose <em>Extract All</em>, and keep the files together.</span></div></li>
 <li><div><b>Open Carsor.exe</b><span>Windows may warn you, because this test version is not signed yet. Choose <em>More info</em>, then <em>Run anyway</em>.</span></div></li>
