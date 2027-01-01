@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carsor for Windows</title><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<title>Carsor for Windows and Mac</title><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" href="/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap">
@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.4 -apple-sys
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 header{height:60px;padding:0 24px;display:flex;align-items:center}header a{font-size:19px;font-weight:600;letter-spacing:-.02em;color:inherit;text-decoration:none}
 main{max-width:1240px;margin:0 auto;padding:clamp(20px,5vh,56px) 24px 0}
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:center;padding-bottom:clamp(56px,10vh,112px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start;padding-bottom:clamp(56px,10vh,112px)}
 h1{margin:0;font-size:clamp(44px,7vw,96px);font-weight:600;line-height:1;letter-spacing:-.05em;text-wrap:balance}
 .lead{margin:18px 0 32px;max-width:26em;font-size:clamp(19px,1.9vw,25px);line-height:1.3;color:var(--soft);letter-spacing:-.018em;text-wrap:pretty}
 .get{display:inline-flex;align-items:center;min-height:56px;padding:0 30px;border-radius:28px;background:var(--ink);color:#fff;font-size:18px;font-weight:500;text-decoration:none}.get:hover{background:#000}
@@ -30,6 +30,12 @@ ul{border-top:1px solid var(--line)}ul li{padding:16px 0;border-bottom:1px solid
 em{font-style:normal;white-space:nowrap;font-weight:500;color:var(--ink)}
 section a,footer a{color:inherit;text-underline-offset:3px;text-decoration-color:#c7c7cc}section a:hover,footer a:hover{color:var(--ink)}
 footer{padding:0 24px 24px;text-align:center;font-size:13px;color:var(--soft)}footer a{display:inline-block;padding:4px 0}
+/* Windows or Mac: one choice changes the whole page */
+.os{display:inline-flex;margin:0 0 28px;padding:3px;border:0;border-radius:14px;background:#e6e6eb}.os input{position:absolute;opacity:0;pointer-events:none}.os label{display:grid;place-items:center;min-width:112px;height:44px;padding:0 20px;border-radius:11px;font-size:16px;font-weight:500;color:var(--soft);cursor:pointer}.os label:hover{color:var(--ink)}
+.os input:checked+label{background:#fff;color:var(--ink);box-shadow:0 1px 3px #00000024}.os input:focus-visible+label{outline:3px solid var(--blue);outline-offset:2px}
+.hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body:has(#os-mac:checked) .win,body:not(:has(#os-mac:checked)) .mac{display:none!important}
+ol span+span{margin-top:10px}
 @media(max-width:900px){.hero,section{grid-template-columns:minmax(0,1fr)}.hero{gap:48px}.scene{justify-self:start}}
 @media(max-width:620px){header{padding:0 16px}main{padding:12px 16px 0}ol{padding:4px 20px}ol li{grid-template-columns:32px minmax(0,1fr);padding:20px 0}ol b{font-size:19px}ul li{grid-template-columns:minmax(0,1fr)}.get{width:100%;justify-content:center}}
 </style>
@@ -38,19 +44,32 @@ footer{padding:0 24px 24px;text-align:center;font-size:13px;color:var(--soft)}fo
 <header><a href="https://carsor.dadamlab.studio/">Carsor</a></header>
 <main>
 <div class="hero"><div>
-<h1>Carsor for Windows.</h1>
+<h1>Carsor for<br><span class="win">Windows.</span><span class="mac">Mac.</span></h1>
 <p class="lead">An early test version. The car takes over from your cursor on the whole desktop, menus included.</p>
+<fieldset class="os"><legend class="hide">Your computer</legend><input type="radio" name="os" id="os-win" checked><label for="os-win">Windows</label><input type="radio" name="os" id="os-mac"><label for="os-mac">Mac</label></fieldset>
+<div class="win">
 <a class="get" href="/windows-51e9b03c/Carsor-Windows-1.0.15.zip" download>Download for Windows</a>
 <p class="meta">Version 1.0.15, 1.1 MB. For Windows 10 or 11, 64-bit.</p>
 <p class="warn">Windows will show a blue warning the first time you open it, because this test version is not signed yet. Step 2 below shows you how to get past it.</p>
 </div>
-<img class="scene" src="/windows-51e9b03c/menu.webp" width="864" height="1260" alt="The Carsor menu on Windows: twelve cars to choose from, four colours for each, three sizes, sound, pause and quit."></div>
-<section aria-labelledby="s1"><h2 id="s1">Start the engine.</h2><ol>
+<div class="mac">
+<a class="get" href="/windows-51e9b03c/Carsor-Mac-0.1.0.zip" download>Download for Mac</a>
+<p class="meta">Version 0.1.0, 2.3 MB. For macOS 13 or later.</p>
+<p class="warn">Your Mac will block Carsor the first time you open it, because this test version is not signed with Apple yet. Steps 2 and 3 below show you how to allow it.</p>
+</div></div>
+<img class="scene win" src="/windows-51e9b03c/menu.webp" width="864" height="1260" alt="The Carsor menu on Windows: twelve cars to choose from, four colours for each, three sizes, sound, pause and quit.">
+<img class="scene mac" src="/windows-51e9b03c/menu-mac.webp" width="864" height="1224" alt="The Carsor menu on a Mac: twelve cars to choose from, four colours for each, three sizes, sound, pause and quit."></div>
+<section aria-labelledby="s1"><h2 id="s1">Start the engine.</h2><ol class="win">
 <li><div><b>Unzip the folder</b><span>Right-click the zip, choose <em>Extract All</em>, and keep the files together.</span></div></li>
 <li><div><b>Open Carsor.exe</b><span>Windows may warn you, because this test version is not signed yet. Choose <em>More info</em>, then <em>Run anyway</em>.</span></div></li>
 <li><div><b>Say yes when you see the car</b><span>Your normal cursor stays until you do.</span></div></li>
+</ol><ol class="mac">
+<li><div><b>Move Carsor to Applications</b><span>Safari unzips it for you. Otherwise, double-click the zip. Then drag Carsor into your <em>Applications</em> folder.</span></div></li>
+<li><div><b>Open it once, and let your Mac block it</b><span>A message says that Carsor was not opened. Click <em>Done</em>, not <em>Move to Trash</em>. This first try is needed for the next step.</span></div></li>
+<li><div><b>Choose Open Anyway</b><span>Open <em>System Settings</em>, then <em>Privacy &amp; Security</em>, and scroll down to <em>Security</em>. Next to the line about Carsor, click <em>Open Anyway</em>, then confirm with your password or Touch ID.</span><span>The button stays for about an hour. If it is gone, open Carsor again and come back. Your Mac only asks this once for each version.</span></div></li>
+<li><div><b>Say yes when you see the car</b><span>Your normal cursor stays until you do.</span></div></li>
 </ol></section>
-<section aria-labelledby="s2"><h2 id="s2">Good to know.</h2><ul>
+<section aria-labelledby="s2"><h2 id="s2">Good to know.</h2><ul class="win">
 <li><b>Quit</b><span>Press <em>Ctrl + Alt + Q</em> at any time.</span></li>
 <li><b>Car, colour, size and sound</b><span>Click the Carsor icon near the clock. Sound is off at first.</span></li>
 <li><b>Already have Carsor?</b><span>Quit it first, then replace the old folder with the new one.</span></li>
@@ -60,9 +79,20 @@ footer{padding:0 24px 24px;text-align:center;font-size:13px;color:var(--soft)}fo
 <li><b>Antivirus</b><span>If yours names a threat, do not open Carsor, and send me what it says.</span></li>
 <li><b>Remove it</b><span>Quit Carsor, then delete its folder and <em>%LOCALAPPDATA%\Carsor</em>.</span></li>
 <li><b>Something feels off?</b><span>Tell me on <a href="https://ko-fi.com/oudamuy" target="_blank" rel="noopener">Ko-fi</a>. It helps a lot.</span></li>
+</ul><ul class="mac">
+<li><b>Quit</b><span>Press <em>Control + Option + Q</em> at any time.</span></li>
+<li><b>Car, colour, size and sound</b><span>Click the small car in the menu bar. Sound is off at first.</span></li>
+<li><b>No car in the menu bar?</b><span>The notch may hide it. Open Carsor again and its menu appears.</span></li>
+<li><b>Already have Carsor?</b><span>Quit it first, then replace the old app with the new one.</span></li>
+<li><b>Gestures</b><span>Click for the headlights, right-click for the doors, double-click for the horn. Hold still for donuts, shake for a barrel roll.</span></li>
+<li><b>Your normal cursor</b><span>It comes back when Carsor stops.</span></li>
+<li><b>Intel Mac</b><span>It should run there too, but only Apple silicon has been tried so far.</span></li>
+<li><b>Remove it</b><span>Quit Carsor, then move it from Applications to the Trash.</span></li>
+<li><b>Something feels off?</b><span>Tell me on <a href="https://ko-fi.com/oudamuy" target="_blank" rel="noopener">Ko-fi</a>. It helps a lot.</span></li>
 </ul></section>
 </main>
 <footer>This page is not listed anywhere. Please do not share the link.</footer>
+<script>if (location.hash === '#mac' || location.hash !== '#windows' && /Mac/.test(navigator.platform) && !navigator.maxTouchPoints) document.getElementById('os-mac').checked = true;</script>
 <script src="/carsor.js" data-car="elf" async></script>
 </body>
 </html>
