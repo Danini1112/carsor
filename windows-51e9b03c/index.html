@@ -18,6 +18,7 @@ h1{margin:0;font-size:clamp(44px,7vw,96px);font-weight:600;line-height:1;letter-
 .lead{margin:18px 0 32px;max-width:26em;font-size:clamp(19px,1.9vw,25px);line-height:1.3;color:var(--soft);letter-spacing:-.018em;text-wrap:pretty}
 .get{display:inline-flex;align-items:center;min-height:56px;padding:0 30px;border-radius:28px;background:var(--ink);color:#fff;font-size:18px;font-weight:500;text-decoration:none}.get:hover{background:#000}
 .meta{margin:14px 0 0;font-size:15px;color:var(--soft)}
+.warn{margin:20px 0 0;max-width:30em;padding:14px 18px;border-radius:14px;background:var(--card);font-size:15px;line-height:1.4;color:var(--ink);text-wrap:pretty}
 /* the real menu of the app, as it opens from the icon near the clock */
 .scene{justify-self:center;display:block;width:min(384px,100%);height:auto;border-radius:16px;box-shadow:0 0 0 1px #0000000d,0 18px 48px #0000001a}
 section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:20px 32px;padding-bottom:clamp(48px,8vh,84px)}
@@ -39,10 +40,11 @@ footer{padding:0 24px 24px;text-align:center;font-size:13px;color:var(--soft)}fo
 <div class="hero"><div>
 <h1>Carsor for Windows.</h1>
 <p class="lead">An early test version. The car takes over from your cursor on the whole desktop, menus included.</p>
-<a class="get" href="/windows-51e9b03c/Carsor-Windows-1.0.5.zip" download>Download for Windows</a>
-<p class="meta">Version 1.0.5, 0.8 MB. For Windows 10 or 11, 64-bit.</p>
+<a class="get" href="/windows-51e9b03c/Carsor-Windows-1.0.15.zip" download>Download for Windows</a>
+<p class="meta">Version 1.0.15, 0.8 MB. For Windows 10 or 11, 64-bit.</p>
+<p class="warn">Windows will show a blue warning the first time you open it, because this test version is not signed yet. Step 2 below shows you how to get past it.</p>
 </div>
-<img class="scene" src="/windows-51e9b03c/menu.webp" width="864" height="1152" alt="The Carsor menu on Windows: twelve cars to choose from, three sizes, sound, pause and quit."></div>
+<img class="scene" src="/windows-51e9b03c/menu.webp" width="864" height="1260" alt="The Carsor menu on Windows: twelve cars to choose from, four colours for each, three sizes, sound, pause and quit."></div>
 <section aria-labelledby="s1"><h2 id="s1">Start the engine.</h2><ol>
 <li><div><b>Unzip the folder</b><span>Right-click the zip, choose <em>Extract All</em>, and keep the files together.</span></div></li>
 <li><div><b>Open Carsor.exe</b><span>Windows may warn you, because this test version is not signed yet. Choose <em>More info</em>, then <em>Run anyway</em>.</span></div></li>
@@ -50,7 +52,7 @@ footer{padding:0 24px 24px;text-align:center;font-size:13px;color:var(--soft)}fo
 </ol></section>
 <section aria-labelledby="s2"><h2 id="s2">Good to know.</h2><ul>
 <li><b>Quit</b><span>Press <em>Ctrl + Alt + Q</em> at any time.</span></li>
-<li><b>Car, size and sound</b><span>Click the Carsor icon near the clock. Sound is off at first.</span></li>
+<li><b>Car, colour, size and sound</b><span>Click the Carsor icon near the clock. Sound is off at first.</span></li>
 <li><b>Already have Carsor?</b><span>Quit it first, then replace the old folder with the new one.</span></li>
 <li><b>Gestures</b><span>Click for the headlights, right-click for the doors, double-click for the horn. Hold still for donuts, shake for a barrel roll.</span></li>
 <li><b>Your normal cursor</b><span>It comes back when Carsor stops. If it ever does not, open Carsor again.</span></li>
